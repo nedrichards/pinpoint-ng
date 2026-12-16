@@ -177,14 +177,14 @@
   {
     "type": "archive",
     "archive-type": "tar-gzip",
-    "url": "https://static.crates.io/crates/async-signal/async-signal-0.2.14.crate",
-    "sha256": "52b5aaafa020cf5053a01f2a60e8ff5dccf550f0f77ec54a4e47285ac2bab485",
-    "dest": "cargo/vendor/async-signal-0.2.14"
+    "url": "https://static.crates.io/crates/async-signal/async-signal-0.2.15.crate",
+    "sha256": "779776577c3b472c39320a898d999b19e3d31f416bfb5818df71c2f50dc5b17b",
+    "dest": "cargo/vendor/async-signal-0.2.15"
   },
   {
     "type": "inline",
-    "contents": "{\"files\": {}, \"package\": \"52b5aaafa020cf5053a01f2a60e8ff5dccf550f0f77ec54a4e47285ac2bab485\"}",
-    "dest": "cargo/vendor/async-signal-0.2.14",
+    "contents": "{\"files\": {}, \"package\": \"779776577c3b472c39320a898d999b19e3d31f416bfb5818df71c2f50dc5b17b\"}",
+    "dest": "cargo/vendor/async-signal-0.2.15",
     "dest-filename": ".cargo-checksum.json"
   },
   {
@@ -4337,6 +4337,19 @@
   {
     "type": "archive",
     "archive-type": "tar-gzip",
+    "url": "https://static.crates.io/crates/windows-link/windows-link-0.101.0.crate",
+    "sha256": "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4",
+    "dest": "cargo/vendor/windows-link-0.101.0"
+  },
+  {
+    "type": "inline",
+    "contents": "{\"files\": {}, \"package\": \"f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4\"}",
+    "dest": "cargo/vendor/windows-link-0.101.0",
+    "dest-filename": ".cargo-checksum.json"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
     "url": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate",
     "sha256": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
     "dest": "cargo/vendor/windows-link-0.2.1"
@@ -4345,6 +4358,19 @@
     "type": "inline",
     "contents": "{\"files\": {}, \"package\": \"f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5\"}",
     "dest": "cargo/vendor/windows-link-0.2.1",
+    "dest-filename": ".cargo-checksum.json"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "url": "https://static.crates.io/crates/windows-sys/windows-sys-0.101.0.crate",
+    "sha256": "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c",
+    "dest": "cargo/vendor/windows-sys-0.101.0"
+  },
+  {
+    "type": "inline",
+    "contents": "{\"files\": {}, \"package\": \"eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c\"}",
+    "dest": "cargo/vendor/windows-sys-0.101.0",
     "dest-filename": ".cargo-checksum.json"
   },
   {
