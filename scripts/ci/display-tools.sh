@@ -11,7 +11,11 @@ build_tool() {
     local name=$1 url=$2 digest=$3
     shift 3
     local archive="$directory/$name.archive"
-    curl --fail --location --silent --show-error --max-time 60 "$url" -o "$archive"
+    echo "Downloading $name from $url"
+    curl --fail --location --silent --show-error \
+        --connect-timeout 20 --max-time 120 \
+        --retry 4 --retry-all-errors --retry-delay 2 --retry-max-time 300 \
+        "$url" -o "$archive"
     printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status
     mkdir "$directory/$name"
     tar -xf "$archive" --strip-components=1 -C "$directory/$name"
