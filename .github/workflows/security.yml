@@ -22,12 +22,12 @@ on:
 
 jobs:
   audit:
+    if: github.event_name != 'schedule'
     permissions:
       checks: write
       contents: read
-      issues: write
     runs-on: ubuntu-latest
-    steps:
+    steps: &rustsec_steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -40,6 +40,14 @@ jobs:
           # this prevents scheduled audits from reopening their tracking issues.
           ignore: RUSTSEC-2025-0057,RUSTSEC-2024-0436
 
+    timeout-minutes: 30
+  scheduled-audit:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    steps: *rustsec_steps
     timeout-minutes: 30
   policy:
     runs-on: ubuntu-latest
