@@ -1,0 +1,7 @@
+[stage-color=#112233]
+[duration=2.5]
+[font=Sans SemiBold 36px]
+-- [#3584e4] [duration=0] [transition=slide] [transition-direction=right]
+First <span size="150%">slide</span>
+-- [folder-access/art.svg] [fit] [duration=1.25] [transition=legacy-transition]
+Second slide

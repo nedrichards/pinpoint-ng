@@ -1,4 +1,4 @@
-use pinpoint_core::presentation::{Slide, TransitionMode};
+use pinpoint_core::presentation::{Slide, TransitionLayer, TransitionMode};
 use pinpoint_core::transition::{
     LegacyTransition, TransitionState, apply_easing, builtin_state, is_builtin,
 };
@@ -84,6 +84,33 @@ pub fn plan(previous: &Slide, current: &Slide, backwards: bool, progress: f64) -
     plan_with_legacy(previous, current, backwards, progress, None, None)
 }
 
+fn whole_fade(slide: &Slide, legacy: Option<&LegacyTransition>) -> bool {
+    (slide.transition == "fade"
+        && matches!(
+            slide.transition_layer,
+            TransitionLayer::Default | TransitionLayer::All
+        ))
+        || (!is_builtin(&slide.transition) && legacy.is_none())
+}
+
+impl LayerPlan {
+    pub fn scale_for_stage(&mut self, previous: &Slide, current: &Slide, width: f32, height: f32) {
+        for (slide, state) in [(previous, &mut self.previous), (current, &mut self.current)] {
+            if is_builtin(&slide.transition) {
+                for layer in [
+                    &mut state.actor,
+                    &mut state.background,
+                    &mut state.midground,
+                    &mut state.foreground,
+                ] {
+                    layer.x *= width / 1024.0;
+                    layer.y *= height / 1024.0;
+                }
+            }
+        }
+    }
+}
+
 pub fn plan_with_legacy(
     previous: &Slide,
     current: &Slide,
@@ -146,8 +173,17 @@ pub fn plan_with_legacy(
                 state
             }
         };
+    let mut outgoing = layer_state(previous, false, previous_enabled, previous_legacy);
+    // Source-over already attenuates the lower page by the incoming alpha.
+    if previous_enabled
+        && current_enabled
+        && whole_fade(previous, previous_legacy)
+        && whole_fade(current, current_legacy)
+    {
+        outgoing.actor.opacity = 1.0;
+    }
     TransitionPlan::Layers(Box::new(LayerPlan {
-        previous: layer_state(previous, false, previous_enabled, previous_legacy),
+        previous: outgoing,
         current: layer_state(current, true, current_enabled, current_legacy),
         previous_above: !current_enabled && previous_enabled,
     }))
@@ -156,6 +192,45 @@ pub fn plan_with_legacy(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn conformance() {
+        let deck = pinpoint_core::presentation::parse(
+            include_str!("../../tests/fixtures/conformance.pin"),
+            None,
+            false,
+        )
+        .unwrap();
+        assert_eq!(deck.target_seconds(), 150.0);
+        let a = &deck.slides[0];
+        let b = &deck.slides[1];
+        assert_eq!((a.duration, b.duration), (0.0, 1.25));
+        assert_eq!(a.stage_color, "#112233");
+        let rect = pinpoint_core::render::background_rect(b, 1600., 900., 800., 600.);
+        assert_eq!(
+            (rect.x, rect.y, rect.width, rect.height),
+            (200., 0., 1200., 900.)
+        );
+        let legacy = LegacyTransition::from_json(include_str!(
+            "../../tests/fixtures/legacy-transition.json"
+        ))
+        .unwrap();
+        let TransitionPlan::Layers(mut pair) =
+            plan_with_legacy(b, a, false, 0.5, Some(&legacy), None)
+        else {
+            panic!()
+        };
+        pair.scale_for_stage(b, a, 1600., 900.);
+        assert_eq!(pair.previous.actor.x, -256.);
+        assert_eq!(pair.current.actor.x, -800.);
+        let TransitionPlan::Layers(pair) = plan(&slide("fade"), &slide("fade"), false, 0.5) else {
+            panic!()
+        };
+        assert_eq!(
+            (pair.previous.actor.opacity, pair.current.actor.opacity),
+            (1., 0.5)
+        );
+    }
 
     fn slide(name: &str) -> Slide {
         Slide {

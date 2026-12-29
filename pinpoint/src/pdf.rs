@@ -668,8 +668,11 @@ fn draw_text(
         return Ok(());
     };
     let layout = pangocairo::functions::create_layout(context);
-    if slide.use_markup {
-        layout.set_markup(text);
+    if slide.use_markup
+        && let Ok((attributes, plain, _)) = pango::parse_markup(text, '\0')
+    {
+        layout.set_text(&plain);
+        layout.set_attributes(Some(&attributes));
     } else {
         layout.set_text(text);
     }

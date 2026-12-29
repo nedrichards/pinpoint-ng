@@ -1120,7 +1120,7 @@ impl Stage {
             );
             state.current = target;
             state.transition_generation = state.transition_generation.wrapping_add(1);
-            if duration.is_zero() {
+            if duration.is_zero() || state.transition.is_some() {
                 state.transition = None;
                 if let Some(curl_view) = state.curl_view.as_ref() {
                     curl_view.clear();
@@ -1809,7 +1809,8 @@ fn snapshot_stage(
             previous_legacy.as_deref(),
             current_legacy.as_deref(),
         ) {
-            TransitionPlan::Layers(plan) => {
+            TransitionPlan::Layers(mut plan) => {
+                plan.scale_for_stage(previous_slide, current_slide, width, height);
                 let current_index = state.current;
                 let mut draw = |index, active, transition| {
                     snapshot_slide(
@@ -2351,8 +2352,11 @@ fn text_nodes(
         return None;
     }
     let layout = widget.create_pango_layout(None);
-    if slide.use_markup {
-        layout.set_markup(text);
+    if slide.use_markup
+        && let Ok((attributes, plain, _)) = pango::parse_markup(text, '\0')
+    {
+        layout.set_text(&plain);
+        layout.set_attributes(Some(&attributes));
     } else {
         layout.set_text(text);
     }

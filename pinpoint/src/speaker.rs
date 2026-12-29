@@ -870,12 +870,7 @@ impl SpeakerPresenter {
     }
 
     fn total_duration(&self) -> f64 {
-        self.0
-            .presentation
-            .slides
-            .iter()
-            .map(|slide| slide.duration.max(2.0))
-            .sum()
+        self.0.presentation.target_seconds()
     }
 
     fn update_timer(&self) {

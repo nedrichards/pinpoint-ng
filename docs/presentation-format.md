@@ -195,6 +195,16 @@ source-preserving atomic patch when the presenter advances past the final
 slide, and refuses to overwrite an externally changed deck. Composition-mode
 rehearsal instead applies them to the open buffer as one unsaved, undoable edit.
 
+Changing slide timings, including setting a slide to zero seconds, leaves the
+talk target unchanged. For example, a default duration of 2.5 gives the
+speaker a 150-second countdown.
+
+Font descriptions use Pango conventions. A trailing number is in points
+(12 points at 96 dpi gives 16 logical pixels). A trailing `px` sets an
+absolute size. In markup, an integer span size is in 1/1024 point units.
+Malformed markup displays as literal text. Font availability and shaping
+can change line metrics across platforms.
+
 ### Backgrounds
 
 Any bracketed value not recognized as another setting becomes the background:
@@ -340,6 +350,14 @@ Only this text and its shading flip into view.
 Settings may be placed in the presentation defaults or on an individual slide
 separator. The transition named on a slide controls that slide's entrance and
 exit; `transition-mode` can restrict it to one side of that lifecycle.
+
+Built-in horizontal travel spans the stage width and vertical travel spans
+its height. At half progress a linear slide travels 800 units across a
+1600-wide stage. External JSON `x` and `y` remain absolute stage coordinates,
+even when the other slide uses a built-in effect. The stage colour stays
+behind a moving background. A whole-page dissolve keeps the lower page
+opaque while the incoming page fades in. Navigating during an animation
+settles immediately on the newly requested slide.
 
 ### External Clutter transition files
 

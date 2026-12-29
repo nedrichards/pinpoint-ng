@@ -439,22 +439,31 @@ fn is_color(value: &str) -> bool {
         .contains(&lower.as_str())
 }
 
-fn sniff_video(base: Option<&Path>, background: &str) -> bool {
-    let Some(path) = asset::resolve_local(base, background, asset::Access::Confined) else {
-        return false;
-    };
-    let Ok(mut file) = std::fs::File::open(path) else {
-        return false;
-    };
-    let mut prefix = [0_u8; 12];
-    let Ok(read) = file.read(&mut prefix) else {
-        return false;
-    };
+fn sniff_media(base: Option<&Path>, background: &str) -> Option<BackgroundType> {
+    let path = asset::resolve_local(base, background, asset::Access::Confined)?;
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut prefix = [0_u8; 4096];
+    let read = file.read(&mut prefix).ok()?;
     let prefix = &prefix[..read];
-    prefix.starts_with(b"\x1aE\xdf\xa3")
+    if prefix.starts_with(b"\x1aE\xdf\xa3")
         || prefix.get(4..8) == Some(b"ftyp")
         || prefix.starts_with(b"OggS")
         || prefix.starts_with(b"GIF8")
+    {
+        return Some(BackgroundType::Video);
+    }
+    let text = String::from_utf8_lossy(prefix);
+    let text = text.trim_start_matches('\u{feff}').trim_start();
+    let root = if text.starts_with("<?xml") {
+        text.split_once("?>")?.1.trim_start()
+    } else {
+        text
+    };
+    root.strip_prefix("<svg")
+        .filter(|rest| {
+            rest.starts_with(char::is_whitespace) || rest.starts_with('>') || rest.starts_with("/>")
+        })
+        .map(|_| BackgroundType::Svg)
 }
 
 fn classify(slide: &mut Slide, base: Option<&Path>) {
@@ -473,9 +482,9 @@ fn classify(slide: &mut Slide, base: Option<&Path>) {
         BackgroundType::Color
     } else if lower.ends_with(".svg") {
         BackgroundType::Svg
-    } else if video_suffixes.iter().any(|suffix| lower.ends_with(suffix))
-        || sniff_video(base, background)
-    {
+    } else if let Some(kind) = sniff_media(base, background) {
+        kind
+    } else if video_suffixes.iter().any(|suffix| lower.ends_with(suffix)) {
         BackgroundType::Video
     } else {
         BackgroundType::Image
@@ -639,6 +648,12 @@ fn parse_with_stage_color(
             source: source.into(),
             asset_access: asset::Access::Confined,
         })
+    }
+}
+
+impl Presentation {
+    pub fn target_seconds(&self) -> f64 {
+        self.defaults.duration * 60.0
     }
 }
 

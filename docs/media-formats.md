@@ -113,3 +113,11 @@ The fixtures use generated GStreamer test patterns and sine-wave audio. The
 H.264 encoder used to create the files is optional. AV1 playback is exercised
 through the base runtime's dav1d software decoder, independently of hardware
 decoding and optional codec extensions.
+
+## Playback
+
+File video and animated GIF backgrounds loop while active when the decoder
+can seek. The camera remains live. Previews may show a still frame. Keep
+the usual file suffix for portability. Readers can also recognise GIF,
+Ogg, Matroska/WebM, MP4 and simple SVG headers in accessible local files.
+A missing asset leaves the stage colour and slide text visible.
