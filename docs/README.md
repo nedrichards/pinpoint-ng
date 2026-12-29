@@ -1,5 +1,6 @@
 # Documentation
 
+- [Presenting](presenting.md) — keyboard and touch controls, plus speaker view.
 - [Presentation format](presentation-format.md)
 - [Command-line interface](command-line.md)
 - [Composition mode](composition-editor.md)
