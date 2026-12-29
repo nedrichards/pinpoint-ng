@@ -78,6 +78,12 @@ trailing newlines are removed; other whitespace is retained.
 
 ### Pango markup
 
+Font descriptions use Pango conventions. A trailing number is in points
+(12 points at 96 dpi gives 16 logical pixels). A trailing `px` sets an
+absolute size. In markup, an integer span size is in 1/1024 point units.
+Malformed markup displays as literal text. Font availability and shaping
+can change line metrics across platforms.
+
 Audience text uses [Pango markup][pango-markup] by default. Pango markup is a
 small XML-like language for applying typography and colour to parts of a text
 layout; it is not HTML. Its convenience tags are `<b>` for bold, `<i>` for
@@ -199,12 +205,6 @@ Changing slide timings, including setting a slide to zero seconds, leaves the
 talk target unchanged. For example, a default duration of 2.5 gives the
 speaker a 150-second countdown.
 
-Font descriptions use Pango conventions. A trailing number is in points
-(12 points at 96 dpi gives 16 logical pixels). A trailing `px` sets an
-absolute size. In markup, an integer span size is in 1/1024 point units.
-Malformed markup displays as literal text. Font availability and shaping
-can change line metrics across platforms.
-
 ### Backgrounds
 
 Any bracketed value not recognized as another setting becomes the background:
@@ -238,11 +238,12 @@ editor.
 Background classification follows these rules in order:
 
 1. `camera`, matched without regard to case, requests the camera portal.
-2. A valid GTK color is rendered as a solid color.
-3. Existing local assets are identified from a small content sample using
-   GLib's shared content-type database.
-4. Missing or not-yet-created assets use the filename's system content type,
-   followed by a case-insensitive compatibility suffix list.
+2. Hex, RGB, RGBA and common named colours are solid backgrounds. Use
+   six-digit hex for portable colours.
+3. A `.svg` suffix selects SVG. Otherwise the core checks up to 4096
+   bytes of a readable local asset for Matroska, MP4, Ogg, GIF or an SVG
+   root element. Android checks the content after storage access is granted.
+4. A recognised video suffix selects video when no header matched.
 5. Everything else is treated as an image filename.
 
 The fallback retains `.avi`, `.ogg`, `.ogv`, `.mpg`, `.flv`, `.mpeg`, `.mov`,
